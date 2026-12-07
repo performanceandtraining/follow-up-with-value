@@ -80,23 +80,23 @@
     <h2 id="step-title" tabindex="-1">What happened on the call</h2>
     <div id="recap" class="stack">
       <p>Leila enquired about a two-bedroom in Area A. You sent a WhatsApp after she missed your call. She called back and clarified that she needs to move a full week before school starts. Area A is her first choice, and Area B works if it meets her deadline.</p>
-      <p>You’ve since checked the original apartment. It won’t be ready in time.</p>
+      <p>You’ve checked the original apartment and it won’t be ready in time. Send Leila a WhatsApp update after the call.</p>
     </div>
     <figure id="exchange" class="chat">
       <figcaption><span class="avatar" aria-hidden="true">L</span> Leila · WhatsApp</figcaption>
       <div id="thread" class="thread">
-        <blockquote class="bubble"><strong class="speaker">Leila</strong>Hi Sam, thanks for the call. Did you find out if the Area A apartment will be ready in time? A quick update here would be great.</blockquote>
+        <p class="chat-label">After your call</p>
       </div>
     </figure>
     <div class="stack" id="choose">
-      <h3 id="prompt" tabindex="-1">Which message gives Leila something useful?</h3>
+      <h3 id="prompt" tabindex="-1">What would you send Leila?</h3>
       <div class="options" id="options" role="group" aria-labelledby="prompt"></div>
     </div>
     <div class="stack" id="outcome" hidden>
       <div class="coach">
         <h3 id="coach-title" tabindex="-1"></h3>
         <p id="coaching"></p>
-        <p id="hint" hidden>Which reply answers her question, uses her deadline and offers a useful next step in WhatsApp?</p>
+        <p id="hint" hidden>Which message shares what you found and gives Leila a useful reason to reply?</p>
       </div>
       <div class="actions"><button class="primary" type="button" id="next"></button></div>
     </div>
@@ -149,20 +149,20 @@
 <script>
   const choices = [
     {
-      line: 'Hi Leila, just checking in. Are you still interested in the two-bedroom?',
-      reply: 'Yes, I’m still looking. Is that apartment ready by our date?',
-      feedback: 'Leila asked about availability. Answer her question and offer a next step based on her move-in date.'
+      line: 'Hi Leila, just checking in after our call. Are you still open to seeing two-bedrooms in Area A?',
+      reply: 'Yes, I am. Did you find anything that would be ready in time?',
+      feedback: 'You kept in touch, but Leila still has to ask about timing. Share what you found and offer a next step based on her move-in date.'
     },
     {
-      line: 'Hi Leila, I checked. That apartment won’t be ready a full week before school starts. I can compare two-bedrooms that meet your deadline by earliest move-in and commute. Would you prefer both areas or just Area A?',
+      line: 'Hi Leila, the Area A apartment we discussed won’t be ready a full week before school starts. I can compare two-bedrooms that meet your deadline by earliest move-in and commute. Would you prefer both areas or just Area A?',
       reply: 'Both areas, please. Move-in is the main thing.',
-      feedback: 'You answered her question, used the corrected deadline and offered a relevant comparison with an easy choice.',
+      feedback: 'You shared what changed and gave Leila a useful reason to reply. Now send the comparison you offered, with the earliest move-in date and commute for each option.',
       best: true
     },
     {
-      line: 'Hi Leila, I can send the full listing pack. Can we meet first so I can walk you through it?',
-      reply: 'Could you just let me know here if it’ll be ready in time?',
-      feedback: 'Leila asked for a quick WhatsApp update. Give her the availability answer before asking for more of her time.'
+      line: 'Hi Leila, the Area A apartment we discussed won’t be ready in time. I can send you the current two-bedroom listings in both areas. Would you like me to send them over?',
+      reply: 'Could you check which ones would be ready by our date first?',
+      feedback: 'You shared the availability update. Filter the listings by her move-in deadline so she can focus on homes that could work.'
     }
   ];
 
