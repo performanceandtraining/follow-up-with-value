@@ -33,9 +33,6 @@
     :focus-visible { outline: 3px solid var(--blue-ink); outline-offset: 3px; }
     header :focus-visible { outline-color: var(--blue); }
     .stack > * + * { margin-top: .75rem; }
-    .step-count { margin-bottom: .3rem; color: var(--blue-ink); font-size: .83rem; font-weight: 750; }
-    .step-count[data-phase="practice"] { display: table; padding: .2rem .6rem; border-radius: .35rem; background: var(--wash); font-size: .95rem; }
-    .scene { color: var(--muted); }
     .options { display: grid; gap: .5rem; }
     .option { display: grid; grid-template-columns: 1.6rem 1fr; gap: .4rem; width: 100%; padding: .65rem .8rem; text-align: left; background: #fff; border: 1px solid #8ca3b5; border-radius: .55rem; }
     .option:hover, .secondary:hover { background: var(--wash); }
@@ -58,8 +55,6 @@
     .annotation { margin-right: .24rem; color: #075e54; font-size: .78rem; font-weight: 800; }
     .checks { display: block; text-align: right; color: #246988; font-size: .75rem; letter-spacing: -.16em; line-height: 1; margin-top: .1rem; }
     .speaker { display: block; color: var(--muted); font-size: .83rem; font-weight: 750; }
-    .call { padding: .7rem .85rem; border: 1px solid var(--edge); border-radius: .55rem; background: #f8fbfd; }
-    .call > blockquote + blockquote { margin-top: .55rem; }
     .takeaway { color: var(--blue-ink); font-weight: 800; font-size: clamp(1.05rem, 3.4vw, 1.35rem); }
     .sources { margin-top: 1.3rem; color: var(--muted); font-size: .85rem; }
     .sources summary { cursor: pointer; }
@@ -82,23 +77,27 @@
 <main class="wrap">
   <noscript><p>Enable JavaScript to run the simulation.</p></noscript>
   <section class="stack" id="activity" aria-labelledby="step-title">
-    <div>
-      <p class="step-count" id="progress"></p>
-      <h2 id="step-title" tabindex="-1"></h2>
+    <h2 id="step-title" tabindex="-1">What happened on the call</h2>
+    <div id="recap" class="stack">
+      <p>Leila enquired about a two-bedroom in Area A. You sent a WhatsApp after she missed your call. She called back and clarified that she needs to move a full week before school starts. Area A is her first choice, and Area B works if it meets her deadline.</p>
+      <p>You’ve since checked the original apartment. It won’t be ready in time.</p>
     </div>
-    <p class="scene" id="scene"></p>
-    <div id="exchange" hidden></div>
+    <figure id="exchange" class="chat">
+      <figcaption><span class="avatar" aria-hidden="true">L</span> Leila · WhatsApp</figcaption>
+      <div id="thread" class="thread">
+        <blockquote class="bubble"><strong class="speaker">Leila</strong>Hi Sam, thanks for the call. Did you find out if the Area A apartment will be ready in time? A quick update here would be great.</blockquote>
+      </div>
+    </figure>
     <div class="stack" id="choose">
-      <h3 id="prompt" tabindex="-1"></h3>
+      <h3 id="prompt" tabindex="-1">Which message gives Leila something useful?</h3>
       <div class="options" id="options" role="group" aria-labelledby="prompt"></div>
     </div>
     <div class="stack" id="outcome" hidden>
       <div class="coach">
         <h3 id="coach-title" tabindex="-1"></h3>
         <p id="coaching"></p>
-        <p id="hint" hidden></p>
+        <p id="hint" hidden>Which reply answers her question, uses her deadline and offers a useful next step in WhatsApp?</p>
       </div>
-      <p class="scene" id="simulation-transition" hidden>You’ll go back to Leila’s first missed call and follow her through the callback to the WhatsApp follow-up.</p>
       <div class="actions"><button class="primary" type="button" id="next"></button></div>
     </div>
     <div class="stack" id="finish" hidden>
@@ -137,10 +136,10 @@
       </div>
       <p class="chat-label">After a conversation</p>
       <div class="bubble outgoing">
-        <p data-annotation><strong class="annotation">Client priority</strong> Moving on time is your priority.</p>
-        <p data-annotation><strong class="annotation">Something useful</strong> I’ll check which apartments are ready by your move-in date.</p>
-        <p data-annotation><strong class="annotation">Why it matters</strong> That way, you can rule out places that would be ready too late.</p>
-        <p data-annotation><strong class="annotation">Easy reply</strong> Shall I start with Area A?</p>
+        <p><strong class="annotation">Client priority</strong> Moving on time is your priority.</p>
+        <p><strong class="annotation">Something useful</strong> I’ll check which apartments are ready by your move-in date.</p>
+        <p><strong class="annotation">Why it matters</strong> That way, you can rule out places that would be ready too late.</p>
+        <p><strong class="annotation">Easy reply</strong> Shall I start with Area A?</p>
         <span class="checks" aria-hidden="true">✓✓</span>
       </div>
     </div>
@@ -148,100 +147,37 @@
 </template>
 
 <script>
-  const warmup = [
+  const choices = [
     {
-      progress: 'Practice 1 of 2',
-      title: 'See two WhatsApp patterns',
-      scene: 'You’ll do two short practice activities before the simulation. First, compare what you send after a missed call with what you send after speaking to Leila.',
-      pattern: true,
-      prompt: 'Which line offers Leila something useful?',
-      options: [
-        { line: 'Moving on time is your priority.', feedback: 'This reflects what Leila told you. Look for what the agent offers to do with that information.' },
-        { line: 'I’ll check which apartments are ready by your move-in date.', feedback: 'The check helps Leila rule out homes that would be ready too late. She has a specific reason to reply.', best: true },
-        { line: 'Shall I start with Area A?', feedback: 'This is an easy question to answer. Look for what Leila gains from saying yes.' }
-      ]
+      line: 'Hi Leila, just checking in. Are you still interested in the two-bedroom?',
+      reply: 'Yes, I’m still looking. Is that apartment ready by our date?',
+      feedback: 'Leila asked about availability. Answer her question and offer a next step based on her move-in date.'
     },
     {
-      progress: 'Practice 2 of 2',
-      title: 'Replace “Just checking in”',
-      scene: 'Leila has told you that move-in timing matters. Choose a specific reason to get back in touch.',
-      opening: [{ who: 'Sam', line: 'Hi Leila, just checking in. Are you still interested in the two-bedroom?' }],
-      prompt: 'Which line gives her a reason to reply?',
-      options: [
-        { line: 'Would you like me to check which homes could be ready by your move-in date?', reply: 'Yes, please. Timing is the main thing.', feedback: 'You offered help that matches her priority and made it easy to say yes.', best: true },
-        { line: 'Would you like me to send you the latest listings?', reply: 'Which ones would be ready in time?', feedback: 'Offer to check the move-in dates first. That gives Leila a reason to look at the listings you send.' },
-        { line: 'Are you still looking, or have you found something?', reply: 'I’m still looking. Have you found anything ready in time?', feedback: 'This asks for an update. Say what you can do to help with the timing she mentioned.' }
-      ]
+      line: 'Hi Leila, I checked. That apartment won’t be ready a full week before school starts. I can compare two-bedrooms that meet your deadline by earliest move-in and commute. Would you prefer both areas or just Area A?',
+      reply: 'Both areas, please. Move-in is the main thing.',
+      feedback: 'You answered her question, used the corrected deadline and offered a relevant comparison with an easy choice.',
+      best: true
+    },
+    {
+      line: 'Hi Leila, I can send the full listing pack. Can we meet first so I can walk you through it?',
+      reply: 'Could you just let me know here if it’ll be ready in time?',
+      feedback: 'Leila asked for a quick WhatsApp update. Give her the availability answer before asking for more of her time.'
     }
   ];
 
-  const decisions = [
-    {
-      title: 'The call goes unanswered',
-      scene: 'Leila enquired about a two-bedroom in Area A. She didn’t pick up when you called.',
-      opening: [],
-      prompt: 'What do you send?',
-      retry: 'Add the apartment details and keep the reply easy.',
-      options: [
-        { line: 'Hi Leila, it’s Sam from Metropolitan. I tried calling about your enquiry. Is now a good time?', reply: 'Which apartment?', feedback: 'You said who called. Add the two-bedroom in Area A so Leila can place the enquiry.' },
-        { line: 'Hi Leila, it’s Sam from Metropolitan. I tried calling about the two-bedroom in Area A. Is now a good time for a quick call?', reply: 'Yes, I can call you back now.', feedback: 'You introduced yourself, named the enquiry and gave Leila an easy way to reply.', best: true },
-        { line: 'Hi Leila, I tried calling about the two-bedroom in Area A. Give me a call when you’re free.', reply: 'Who’s this?', feedback: 'You named the apartment. Add your name and company, then ask a question she can answer by message.' }
-      ]
-    },
-    {
-      title: 'Leila calls back',
-      scene: 'Leila has a minute to talk. Read the callback.',
-      call: true,
-      opening: [{ who: 'Leila', line: 'Hi, it’s Leila. We need to move before school starts, so timing is more important than the area.' }],
-      prompt: 'What do you ask next?',
-      retry: 'Ask one question that will help you find homes ready in time.',
-      options: [
-        { line: 'To find homes ready in time, may I check if Area B is also an option?', reply: 'Yes. Area A is my first choice, but Area B is fine if we can move in on time.', follow: 'Got it. I’ll check both areas for homes ready before school starts.', feedback: 'You explained why you were asking, gave her time to answer and used the answer to widen your search.', best: true },
-        { line: 'What’s your budget, are you using a mortgage, and which areas would you consider?', reply: 'I only have a minute. Can we just check what’s ready in time?', feedback: 'Save the checklist for later. Ask one question and explain how it helps with the deadline.' },
-        { line: 'Can I send you some listings in both areas and have you tell me which ones you like?', reply: 'Could you check which ones would be ready first?', feedback: 'Check which areas she can consider, then use her answer and timing to narrow the list.' }
-      ]
-    },
-    {
-      title: 'Leila corrects the deadline',
-      scene: 'You’ve just said you’ll look for two-bedrooms that are ready before school starts.',
-      call: true,
-      opening: [{ who: 'Leila', line: 'Actually, we need to move a full week before school starts.' }],
-      prompt: 'What do you say next?',
-      retry: 'Confirm the full-week deadline before you move on.',
-      options: [
-        { line: 'Got it. I’ll check both areas for two-bedrooms ready before school starts.', reply: 'A full week before, please. A few days before would be too late.', feedback: 'Your recap still leaves room for homes that would be ready too late. Say “a full week before”.' },
-        { line: 'There’s a two-bedroom in Area A that might work. Shall I send it over?', reply: 'Do you know if it’s ready a full week before school starts?', feedback: 'Confirm the new deadline before you suggest a listing. That cutoff changes what fits.' },
-        { line: 'Thanks for clarifying. You need to move a full week before school starts. I’ll check both areas against that date.', reply: 'Yes, exactly.', feedback: 'You confirmed the corrected deadline and explained how you’ll use it.', best: true }
-      ]
-    },
-    {
-      title: 'Follow up with value',
-      scene: 'The original apartment won’t be ready in time. Leila can consider two areas. Move-in must be a full week before school starts.',
-      opening: [{ who: 'Leila', line: 'Just send me the details.' }],
-      prompt: 'Which message gives Leila something useful?',
-      retry: 'Which response remembers the corrected deadline and offers a useful next step in the channel Leila chose?',
-      options: [
-        { line: 'Hi Leila, just checking in. Are you still interested in the two-bedroom?', reply: 'Yes, I’m still looking. Is anything ready by our date?', feedback: 'A check-in asks for an update without giving Leila a reason to reply.' },
-        { line: 'Hi Leila, I’ll compare two-bedroom options by earliest move-in and commute. I’ll only include places ready a week before school starts. Would you like both areas or Area A only?', reply: 'Both areas, please. Move-in is the main thing.', feedback: 'You used the corrected deadline, offered a relevant comparison and gave her an easy choice.', best: true },
-        { line: 'Hi Leila, I can send the full listing pack. Can we meet first so I can walk you through it?', reply: 'I’d rather see the details first.', feedback: 'Requiring a meeting adds pressure after Leila asked for a message.' }
-      ]
-    }
-  ];
-
-  const steps = [...warmup, ...decisions];
   const get = (id) => document.getElementById(id);
-  let index = 0;
-  let lastChoice;
+  let selectedChoice;
   let jobOpener;
 
-  function bubble({ who, line }, call) {
+  function bubble(speaker, line, outgoing = false) {
     const entry = document.createElement('blockquote');
-    if (!call) entry.className = who === 'Sam' ? 'bubble outgoing' : 'bubble';
-    const speaker = document.createElement('strong');
-    speaker.className = 'speaker';
-    speaker.textContent = who;
-    entry.append(speaker, line);
-    if (!call && who === 'Sam') {
+    entry.className = outgoing ? 'bubble outgoing' : 'bubble';
+    const label = document.createElement('strong');
+    label.className = 'speaker';
+    label.textContent = speaker;
+    entry.append(label, line);
+    if (outgoing) {
       const checks = document.createElement('span');
       checks.className = 'checks';
       checks.setAttribute('aria-hidden', 'true');
@@ -251,114 +187,50 @@
     return entry;
   }
 
-  function showExchange(step, choice) {
-    const exchange = get('exchange');
-    exchange.replaceChildren();
-    if (step.pattern) {
-      const pattern = get('patterns').content.cloneNode(true);
-      if (!choice?.best) {
-        pattern.querySelectorAll('[data-annotation] .annotation').forEach((label) => label.remove());
-      }
-      exchange.append(pattern);
-    } else {
-      const entries = [...step.opening];
-      if (choice) {
-        entries.push({ who: 'Sam', line: choice.line }, { who: 'Leila', line: choice.reply });
-        if (choice.follow) entries.push({ who: 'Sam', line: choice.follow });
-      }
-      if (step.call) {
-        const transcript = document.createElement('div');
-        transcript.className = 'call';
-        transcript.setAttribute('aria-label', 'Callback transcript');
-        transcript.append(...entries.map((entry) => bubble(entry, true)));
-        exchange.append(transcript);
-      } else {
-        const chat = document.createElement('figure');
-        chat.className = 'chat';
-        const contact = document.createElement('figcaption');
-        const avatar = document.createElement('span');
-        avatar.className = 'avatar';
-        avatar.setAttribute('aria-hidden', 'true');
-        avatar.textContent = 'L';
-        contact.append(avatar, 'Leila · WhatsApp');
-        const thread = document.createElement('div');
-        thread.className = 'thread';
-        if (entries.length) {
-          thread.append(...entries.map((entry) => bubble(entry, false)));
-        } else {
-          const label = document.createElement('p');
-          label.className = 'chat-label';
-          label.textContent = 'Outgoing call · No answer';
-          thread.append(label);
-        }
-        chat.append(contact, thread);
-        exchange.append(chat);
-      }
-    }
-    exchange.hidden = false;
-  }
-
-  function displayStep(retry = false, focus = true) {
-    const step = steps[index];
-    get('progress').textContent = step.progress || `Simulation · Decision ${index - warmup.length + 1} of ${decisions.length}`;
-    get('progress').dataset.phase = step.progress ? 'practice' : 'simulation';
-    get('progress').hidden = false;
-    get('step-title').textContent = step.title;
-    get('scene').textContent = step.scene;
-    get('prompt').textContent = retry && step.retry ? step.retry : step.prompt;
-    get('scene').hidden = false;
-    get('finish').hidden = true;
-    get('outcome').hidden = true;
-    get('choose').hidden = false;
-    showExchange(step, retry && step.retry ? lastChoice : null);
-    get('options').replaceChildren(...step.options.map((choice, number) => {
-      const button = document.createElement('button');
-      const letter = document.createElement('span');
-      button.type = 'button';
-      button.className = 'option';
-      letter.className = 'letter';
-      letter.textContent = 'ABC'[number];
-      button.append(letter, document.createTextNode(choice.line));
-      button.addEventListener('click', () => showFeedback(step, choice));
-      return button;
-    }));
-    if (focus) get(retry ? 'prompt' : 'step-title').focus();
-  }
-
-  function showFeedback(step, choice) {
-    lastChoice = choice;
+  function showFeedback(choice) {
+    selectedChoice = choice;
     get('choose').hidden = true;
-    get('outcome').hidden = false;
-    showExchange(step, choice);
+    const reply = bubble('Leila', choice.reply);
+    get('thread').append(bubble('Sam', choice.line, true), reply);
     get('coach-title').textContent = choice.best ? 'What worked' : 'What to adjust';
     get('coaching').textContent = choice.feedback;
-    get('hint').textContent = choice.best ? '' : step.retry || '';
-    get('hint').hidden = !get('hint').textContent;
-    get('simulation-transition').hidden = !(choice.best && index === warmup.length - 1);
-    let nextLabel = 'Continue';
-    if (!choice.best) nextLabel = 'Try again';
-    else if (index === 0) nextLabel = 'Continue to practice 2';
-    else if (index === warmup.length - 1) nextLabel = 'Start the four-decision simulation';
-    else if (index === steps.length - 1) nextLabel = 'Finish simulation';
-    get('next').textContent = nextLabel;
-    const lastReply = Array.from(get('exchange').querySelectorAll('blockquote')).findLast((quote) => quote.querySelector('.speaker')?.textContent === 'Leila');
-    const focusTarget = lastReply || get('coach-title');
-    focusTarget.tabIndex = -1;
-    focusTarget.focus();
+    get('hint').hidden = Boolean(choice.best);
+    get('next').textContent = choice.best ? 'Finish simulation' : 'Try again';
+    get('outcome').hidden = false;
+    reply.tabIndex = -1;
+    reply.focus();
+  }
+
+  get('options').append(...choices.map((choice, index) => {
+    const button = document.createElement('button');
+    const letter = document.createElement('span');
+    button.type = 'button';
+    button.className = 'option';
+    letter.className = 'letter';
+    letter.textContent = 'ABC'[index];
+    button.append(letter, document.createTextNode(choice.line));
+    button.addEventListener('click', () => showFeedback(choice));
+    return button;
+  }));
+
+  function resetDecision(focusTarget) {
+    const thread = get('thread');
+    thread.replaceChildren(thread.firstElementChild);
+    get('step-title').textContent = 'What happened on the call';
+    get('recap').hidden = false;
+    get('exchange').hidden = false;
+    get('choose').hidden = false;
+    get('outcome').hidden = true;
+    get('finish').hidden = true;
+    get(focusTarget).focus();
   }
 
   get('next').addEventListener('click', () => {
-    if (!lastChoice.best) {
-      displayStep(true);
+    if (!selectedChoice.best) {
+      resetDecision('prompt');
       return;
     }
-    index += 1;
-    if (index < steps.length) {
-      displayStep();
-      return;
-    }
-    get('progress').hidden = true;
-    get('scene').hidden = true;
+    get('recap').hidden = true;
     get('exchange').hidden = true;
     get('outcome').hidden = true;
     get('finish').hidden = false;
@@ -384,11 +256,7 @@
     jobOpener.focus();
   });
   get('print').addEventListener('click', () => window.print());
-  get('restart').addEventListener('click', () => {
-    index = 0;
-    displayStep();
-  });
-  displayStep(false, false);
+  get('restart').addEventListener('click', () => resetDecision('step-title'));
 </script>
 </body>
 </html>
